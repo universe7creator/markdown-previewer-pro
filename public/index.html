@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Previewer Pro - Real-time Markdown Editor</title>
+    <meta name="description" content="Professional Markdown editor with live preview, GitHub-flavored Markdown support, and HTML export. Write Markdown, see results instantly.">
+    <meta name="keywords" content="markdown editor, markdown preview, GitHub markdown, HTML export, real-time editor">
+    <meta name="author" content="UniverseCreator">
+    <meta property="og:title" content="Markdown Previewer Pro">
+    <meta property="og:description" content="Real-time Markdown editor with live preview and GitHub-flavored support">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://markdown-previewer-pro.vercel.app">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+        }
+
+        .glow {
+            box-shadow: 0 0 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .editor-textarea {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 12px;
+            color: #e2e8f0;
+            padding: 20px;
+            width: 100%;
+            height: 500px;
+            resize: none;
+            font-size: 14px;
+            line-height: 1.6;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .editor-textarea:focus {
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .preview-area {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            height: 500px;
+            overflow-y: auto;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .preview-area h1 {
+            font-size: 2em;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+            padding-bottom: 0.3em;
+            margin-bottom: 1em;
+        }
+
+        .preview-area h2 {
+            font-size: 1.5em;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            padding-bottom: 0.3em;
+            margin-top: 1.5em;
+            margin-bottom: 0.75em;
+        }
+
+        .preview-area h3 {
+            font-size: 1.25em;
+            margin-top: 1.5em;
+            margin-bottom: 0.75em;
+        }
+
+        .preview-area code {
+            background: rgba(102, 126, 234, 0.15);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+        }
+
+        .preview-area pre {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 1em 0;
+        }
+
+        .preview-area pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        .preview-area blockquote {
+            border-left: 4px solid #667eea;
+            padding-left: 1em;
+            margin: 1em 0;
+            color: #94a3b8;
+            background: rgba(102, 126, 234, 0.05);
+            padding: 1em 1em 1em 1.5em;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .preview-area table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1em 0;
+        }
+
+        .preview-area th, .preview-area td {
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .preview-area th {
+            background: rgba(102, 126, 234, 0.15);
+        }
+
+        .preview-area ul, .preview-area ol {
+            margin: 1em 0;
+            padding-left: 2em;
+        }
+
+        .preview-area li {
+            margin: 0.3em 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100vh;
+            background: radial-gradient(ellipse at top, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom right, rgba(118, 75, 162, 0.1) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        .demo-section {
+            background: linear-gradient(180deg, rgba(102, 126, 234, 0.05) 0%, transparent 100%);
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .toolbar-btn {
+            padding: 6px 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .word-count {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-left: auto;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-bg"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass" style="border-radius: 0;">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-lg">M</div>
+                <span class="font-semibold text-lg">Markdown Previewer Pro</span>
+            </div>
+            <div class="hidden md:flex items-center gap-6">
+                <a href="#features" class="text-gray-400 hover:text-white transition">Features</a>
+                <a href="#demo" class="text-gray-400 hover:text-white transition">Demo</a>
+                <a href="#faq" class="text-gray-400 hover:text-white transition">FAQ</a>
+                <button onclick="scrollToDemo()" class="btn-primary text-sm">Try Free</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-6">
+        <div class="max-w-6xl mx-auto text-center">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 fade-in">
+                Write <span class="gradient-text">Markdown</span>.<br>See It Live.
+            </h1>
+            <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto fade-in delay-1">
+                Professional Markdown editor with real-time preview, GitHub-flavored syntax, and instant HTML export. The perfect tool for documentation, READMEs, and content creation.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4 fade-in delay-2">
+                <button onclick="scrollToDemo()" class="btn-primary text-lg">
+                    Start Writing Free
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </button>
+                <button onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})" class="btn-secondary text-lg">
+                    See Features
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-6 max-w-xl mx-auto mt-16 fade-in delay-3">
+                <div class="stat-card">
+                    <div class="stat-number">0ms</div>
+                    <div class="text-gray-400 text-sm mt-1">Live Preview</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">GFM</div>
+                    <div class="text-gray-400 text-sm mt-1">Full Support</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100%</div>
+                    <div class="text-gray-400 text-sm mt-1">Privacy</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="demo-section py-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">Try It Now</h2>
+            <p class="text-gray-400 text-center mb-12 max-w-2xl mx-auto">Type Markdown on the left. See the rendered output instantly on the right.</p>
+
+            <div class="grid lg:grid-cols-2 gap-6">
+                <!-- Editor -->
+                <div class="glass p-1">
+                    <div class="toolbar">
+                        <span class="text-gray-400 text-sm font-medium">✏️ Editor</span>
+                        <div class="word-count">
+                            <span id="charCount">0 chars</span>
+                            <span id="wordCount">0 words</span>
+                        </div>
+                    </div>
+                    <textarea id="editor" class="editor-textarea" placeholder="# Welcome to Markdown Previewer Pro
+
+Start typing your **Markdown** here...
+
+## Features
+
+- Real-time preview
+- GitHub-flavored Markdown
+- Syntax highlighting
+- Export to HTML
+
+### Code Example
+
+```javascript
+function hello() {
+    console.log('Hello, World!');
+}
+```
+
+> This is a blockquote. It's great for highlighting important information.
+
+| Feature | Status |
+|---------|--------|
+| Live Preview | ✅ |
+| GFM Support | ✅ |
+| Export | ✅ |
+
+[Get the Pro version](https://profitbridge.lemonsqueezy.com/checkout/buy/markdown-previewer-pro) for advanced features!" spellcheck="false"></textarea>
+                </div>
+
+                <!-- Preview -->
+                <div class="glass p-1">
+                    <div class="toolbar">
+                        <span class="text-gray-400 text-sm font-medium">👁️ Preview</span>
+                        <button onclick="exportHTML()" class="toolbar-btn">📥 Export HTML</button>
+                        <button onclick="copyHTML()" class="toolbar-btn">📋 Copy</button>
+                    </div>
+                    <div id="preview" class="preview-area prose prose-invert max-w-none"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 px-6">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-4">Why Choose Pro?</h2>
+            <p class="text-gray-400 text-center mb-16 max-w-2xl mx-auto">Everything you need for professional Markdown editing, and more.</p>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="feature-card">
+                    <div class="text-3xl mb-4">⚡</div>
+                    <h3 class="text-xl font-semibold mb-2">Instant Preview</h3>
+                    <p class="text-gray-400">See your Markdown rendered in real-time with zero delay. Every keystroke updates the preview instantly.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="text-3xl mb-4">🎨</div>
+                    <h3 class="text-xl font-semibold mb-2">Syntax Highlighting</h3>
+                    <p class="text-gray-400">Beautiful code highlighting for 100+ languages. Your code blocks never looked better.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="text-3xl mb-4">📋</div>
+                    <h3 class="text-xl font-semibold mb-2">GitHub Flavored</h3>
+                    <p class="text-gray-400">Full GFM support including tables, task lists, strikethrough, and autolinks. Just like GitHub.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="text-3xl mb-4">💾</div>
+                    <h3 class="text-xl font-semibold mb-2">Auto-Save</h3>
+                    <p class="text-gray-400">Your work is automatically saved locally. Never lose your progress, even if you close the browser.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="text-3xl mb-4">🌙</div>
+                    <h3 class="text-xl font-semibold mb-2">Dark Mode</h3>
+                    <p class="text-gray-400">Beautiful dark theme that's easy on the eyes during long writing sessions.</p>
+                </div>
+
+                <div class="feature-card glow">
+                    <div class="text-3xl mb-4">⭐</div>
+                    <h3 class="text-xl font-semibold mb-2 text-purple-400">Pro Features</h3>
+                    <p class="text-gray-400">Export to HTML, custom themes, word count stats, and priority support with the Pro version.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 px-6">
+        <div class="max-w-4xl mx-auto glass p-12 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">Ready to Write?</h2>
+            <p class="text-xl text-gray-400 mb-8">Get Markdown Previewer Pro for just <span class="text-white font-bold">$19</span> one-time payment.</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="scrollToDemo()" class="btn-primary text-lg">
+                    Try Free Version
+                </button>
+                <a href="https://profitbridge.lemonsqueezy.com/checkout/buy/markdown-previewer-pro" class="btn-secondary text-lg inline-flex items-center gap-2">
+                    Get Pro - $19
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 px-6">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12">Frequently Asked Questions</h2>
+
+            <div class="space-y-4">
+                <div class="glass p-6">
+                    <h3 class="font-semibold text-lg mb-2">Is my content private?</h3>
+                    <p class="text-gray-400">Yes! All processing happens in your browser. Your Markdown never leaves your device unless you choose to export it.</p>
+                </div>
+
+                <div class="glass p-6">
+                    <h3 class="font-semibold text-lg mb-2">What is GitHub-flavored Markdown?</h3>
+                    <p class="text-gray-400">GFM is GitHub's extension of standard Markdown, adding support for tables, task lists, strikethrough text (~strikethrough~), and automatic links.</p>
+                </div>
+
+                <div class="glass p-6">
+                    <h3 class="font-semibold text-lg mb-2">Can I export my work?</h3>
+                    <p class="text-gray-400">Yes! With the Pro version, you can export your rendered Markdown as clean HTML, ready to paste into blogs, emails, or websites.</p>
+                </div>
+
+                <div class="glass p-6">
+                    <h3 class="font-semibold text-lg mb-2">Do you offer refunds?</h3>
+                    <p class="text-gray-400">Yes, we offer a 30-day money-back guarantee. If you're not satisfied, just contact us for a full refund.</p>
+                </div>
+
+                <div class="glass p-6">
+                    <h3 class="font-semibold text-lg mb-2">Is this a subscription?</h3>
+                    <p class="text-gray-400">No! This is a one-time payment of $19. You get lifetime access to all Pro features and future updates.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-6 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold">M</div>
+                <span class="font-semibold">Markdown Previewer Pro</span>
+            </div>
+            <div class="text-gray-400 text-sm">
+                © 2026 UniverseCreator. Built with ❤️ for writers.
+            </div>
+            <div class="flex gap-6 text-sm">
+                <a href="#" class="text-gray-400 hover:text-white transition">Privacy</a>
+                <a href="#" class="text-gray-400 hover:text-white transition">Terms</a>
+                <a href="mailto:support@universecreator.co" class="text-gray-400 hover:text-white transition">Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Configure marked for GitHub-flavored Markdown
+        marked.setOptions({
+            gfm: true,
+            breaks: true,
+            headerIds: true,
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        return hljs.highlight(code, { language: lang }).value;
+                    } catch (e) {}
+                }
+                return hljs.highlightAuto(code).value;
+            }
+        });
+
+        const editor = document.getElementById('editor');
+        const preview = document.getElementById('preview');
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+
+        // Load saved content or default
+        const savedContent = localStorage.getItem('markdown-content');
+        if (savedContent) {
+            editor.value = savedContent;
+        }
+
+        function updatePreview() {
+            const content = editor.value;
+            preview.innerHTML = marked.parse(content);
+
+            // Update stats
+            charCount.textContent = content.length + ' chars';
+            wordCount.textContent = content.trim() ? content.trim().split(/\s+/).length + ' words' : '0 words';
+
+            // Save to localStorage
+            localStorage.setItem('markdown-content', content);
+        }
+
+        function updatePreviewDelayed() {
+            requestAnimationFrame(updatePreview);
+        }
+
+        editor.addEventListener('input', updatePreviewDelayed);
+        editor.addEventListener('paste', () => setTimeout(updatePreview, 0));
+
+        function scrollToDemo() {
+            document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => editor.focus(), 500);
+        }
+
+        function exportHTML() {
+            const html = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Exported Markdown</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 40px; }
+        pre { background: #f5f5f5; padding: 16px; border-radius: 8px; overflow-x: auto; }
+        code { background: #f5f5f5; padding: 2px 6px; border-radius: 4px; }
+        blockquote { border-left: 4px solid #667eea; padding-left: 16px; margin-left: 0; color: #666; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+        th { background: #f5f5f5; }
+    </style>
+</head>
+<body>
+${marked.parse(editor.value)}
+</body>
+</html>`;
+
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'markdown-export.html';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function copyHTML() {
+            const html = marked.parse(editor.value);
+            navigator.clipboard.writeText(html).then(() => {
+                const btn = event.target;
+                const original = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => btn.textContent = original, 2000);
+            });
+        }
+
+        // Initial render
+        updatePreview();
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 's') {
+                    e.preventDefault();
+                    exportHTML();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Markdown Previewer Pro",
+  "slug": "markdown-previewer-pro",
+  "tagline": "Real-time Markdown editor with live preview, GitHub-flavored Markdown support, and HTML export",
+  "description": "Real-time Markdown editor with live preview, GitHub-flavored Markdown support, and HTML export",
+  "price": "9",
+  "features": [],
+  "tech_stack": "Vercel + Node.js",
+  "status": "building",
+  "vercel_url": null,
+  "github_url": null,
+  "lemonsqueezy_checkout_url": null,
+  "lemonsqueezy_product_id": null,
+  "webhook_url": null,
+  "created_cycle": null,
+  "deployed_cycle": null
+}
